@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#FF7EB6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="HaloTeman!" />
+  <title>HaloTeman! - Game Simulasi Telepon Anak</title>
+  <style>
+    :root {
+      --bg1: #ffeff6;
+      --bg2: #e0f4ff;
+      --primary: #ff5fa2;
+      --secondary: #4cc9f0;
+      --accent: #ffd166;
+      --green: #06d6a0;
+      --red: #ef476f;
+      --dark: #2b2d42;
+      --card: #ffffff;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+      background: linear-gradient(160deg, var(--bg1), var(--bg2));
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+      color: var(--dark);
+    }
+
+    .phone {
+      width: 100%;
+      max-width: 390px;
+      min-height: 680px;
+      background: var(--card);
+      border-radius: 36px;
+      box-shadow: 0 20px 50px rgba(43, 45, 66, 0.18), 0 0 0 8px #fff;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--primary), #ff8fab);
+      color: #fff;
+      padding: 16px 20px 14px;
+      text-align: center;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      letter-spacing: 0.5px;
+    }
+
+    .topbar p {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      opacity: 0.95;
+    }
+
+    .screen {
+      flex: 1;
+      padding: 16px;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    .screen.active { display: flex; }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 0 0 6px;
+      color: #5c5f77;
+    }
+
+    .contacts {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .contact-card {
+      background: #f8faff;
+      border: 3px solid transparent;
+      border-radius: 22px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.12s;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .contact-card:active { transform: scale(0.95); }
+    .contact-card:hover { border-color: var(--secondary); }
+
+    .avatar {
+      font-size: 2.8rem;
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 8px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent);
+    }
+
+    .contact-name { font-weight: 800; font-size: 1rem; margin: 0; }
+    .contact-num { font-size: 0.8rem; color: #6c757d; margin: 2px 0 0; }
+
+    .dial-display {
+      background: #f1f5ff;
+      border-radius: 18px;
+      padding: 14px;
+      font-size: 1.8rem;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 3px;
+      min-height: 62px;
+      color: var(--dark);
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .key {
+      border: none;
+      border-radius: 18px;
+      background: #f4f6fb;
+      color: var(--dark);
+      font-size: 1.5rem;
+      font-weight: 800;
+      padding: 14px 0;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #dfe4ef;
+      transition: transform 0.08s;
+    }
+
+    .key:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #dfe4ef;
+    }
+
+    .dial-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .btn {
+      flex: 1;
+      border: none;
+      border-radius: 20px;
+      padding: 14px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.12);
+    }
+
+    .btn:active { transform: scale(0.96); }
+    .btn-call { background: var(--green); }
+    .btn-del { background: #9aa5b1; flex: 0.6; }
+    .btn-hangup { background: var(--red); }
+    .btn-talk { background: var(--secondary); }
+
+    .call-screen {
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      padding-top: 28px;
+      padding-bottom: 24px;
+      background: linear-gradient(180deg, #fff5fa, #eef9ff);
+    }
+
+    .call-avatar {
+      font-size: 5rem;
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 0 rgba(255, 95, 162, 0.5);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(255, 95, 162, 0.45); }
+      70% { box-shadow: 0 0 0 22px rgba(255, 95, 162, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 95, 162, 0); }
+    }
+
+    .call-name { font-size: 1.7rem; font-weight: 900; margin: 12px 0 4px; }
+    .call-status { font-size: 1rem; color: #5c5f77; margin: 0; }
+
+    .speech-bubble {
+      background: #fff;
+      border: 3px solid var(--secondary);
+      border-radius: 22px;
+      padding: 14px 16px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      min-height: 76px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(76, 201, 240, 0.16);
+    }
+
+    .nav {
+      display: flex;
+      background: #fff;
+      border-top: 2px solid #f0f2f8;
+      padding: 8px;
+      gap: 8px;
+    }
+
+    .nav button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      border-radius: 16px;
+      padding: 10px 6px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #6c757d;
+      cursor: pointer;
+    }
+
+    .nav button.active {
+      background: #ffe5f0;
+      color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="topbar">
+      <h1>📞 HaloTeman!</h1>
+      <p>Pilih teman atau tekan angka untuk menelepon</p>
+    </div>
+
+    <!-- Layar Kontak -->
+    <section id="screen-contacts" class="screen active">
+      <p class="section-title">Teman-Teman Kamu</p>
+      <div class="contacts" id="contacts-list"></div>
+    </section>
+
+    <!-- Layar Tombol Angka -->
+    <section id="screen-keypad" class="screen">
+      <div class="dial-display" id="dial-display">---</div>
+      <div class="keypad" id="keypad"></div>
+      <div class="dial-actions">
+        <button class="btn btn-call" id="btn-dial-call">📞 Panggil</button>
+        <button class="btn btn-del" id="btn-dial-del">⌫</button>
+      </div>
+    </section>
+
+    <!-- Layar Panggilan -->
+    <section id="screen-call" class="screen call-screen">
+      <div>
+        <div class="call-avatar" id="call-avatar">🐱</div>
+        <h2 class="call-name" id="call-name">Momo</h2>
+        <p class="call-status" id="call-status">Memanggil...</p>
+      </div>
+      <div class="speech-bubble" id="speech-bubble">Halo! Sebentar ya...</div>
+      <div class="dial-actions" style="width:100%;">
+        <button class="btn btn-talk" id="btn-talk">💬 Ajak Ngobrol</button>
+        <button class="btn btn-hangup" id="btn-hangup">✖ Tutup</button>
+      </div>
+    </section>
+
+    <nav class="nav" id="bottom-nav">
+      <button class="active" data-tab="contacts">🐾 Teman</button>
+      <button data-tab="keypad">🔢 Tombol</button>
+    </nav>
+  </div>
+
+  <script>
+    const CONTACTS = [
+      {
+        name: "Momo Kucing",
+        number: "101",
+        avatar: "🐱",
+        color: "#ffd166",
+        lines: [
+          "Meow! Halo teman! Kamu sudah minum air hari ini?",
+          "Aku sedang bermain benang wol warna-warni!",
+          "Kalau kamu rajin belajar, nanti kita main tebak-tebakan ya!"
+        ]
+      },
+      {
+        name: "Bibo Robot",
+        number: "202",
+        avatar: "🤖",
+        color: "#a8dadc",
+        lines: [
+          "Bip bop! Halo! Senang sekali mendengar suaramu!",
+          "Tahukah kamu? Dua ditambah tiga sama dengan lima!",
+          "Jangan lupa rapikan mainan setelah selesai bermain ya, bip!"
+        ]
+      },
+      {
+        name: "Koko Dino",
+        number: "303",
+        avatar: "🦖",
+        color: "#b7e4c7",
+        lines: [
+          "Roar! Tenang, aku dino baik hati kok!",
+          "Ayo makan sayur supaya tubuh kita kuat seperti dino!",
+          "Hewan apa yang lehernya panjang sekali? Jerapah!"
+        ]
+      },
+      {
+        name: "Lala Kelinci",
+        number: "404",
+        avatar: "🐰",
+        color: "#ffc8dd",
+        lines: [
+          "Halo! Aku baru selesai melompat-lompat di taman!",
+          "Wortel itu manis dan baik untuk mata lho!",
+          "Terima kasih sudah menelepon aku hari ini. Dadah!"
+        ]
+      }
+    ];
+
+    let dialed = "";
+    let activeContact = null;
+    let callTimer = null;
+    let callSeconds = 0;
+    let audioCtx = null;
+
+    function playTone(freq = 520, duration = 0.09) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    function speak(text) {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "id-ID";
+        u.rate = 0.98;
+        u.pitch = 1.15;
+        window.speechSynthesis.speak(u);
+      }
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById("screen-" + id).classList.add("active");
+      document.getElementById("bottom-nav").style.display = id === "call" ? "none" : "flex";
+    }
+
+    function renderContacts() {
+      const list = document.getElementById("contacts-list");
+      list.innerHTML = CONTACTS.map(c => `
+        <div class="contact-card" data-num="${c.number}">
+          <div class="avatar" style="background:${c.color}">${c.avatar}</div>
+          <p class="contact-name">${c.name}</p>
+          <p class="contact-num">No. ${c.number}</p>
+        </div>
+      `).join("");
+      list.querySelectorAll(".contact-card").forEach(card => {
+        card.addEventListener("click", () => {
+          const c = CONTACTS.find(x => x.number === card.dataset.num);
+          startCall(c);
+        });
+      });
+    }
+
+    function renderKeypad() {
+      const keys = ["1","2","3","4","5","6","7","8","9","*","0","#"];
+      const kp = document.getElementById("keypad");
+      kp.innerHTML = keys.map((k, i) => `<button class="key" data-k="${k}" data-i="${i}">${k}</button>`).join("");
+      kp.querySelectorAll(".key").forEach(btn => {
+        btn.addEventListener("click", () => {
+          playTone(360 + Number(btn.dataset.i) * 35, 0.08);
+          if (dialed.length < 6) {
+            dialed += btn.dataset.k;
+            document.getElementById("dial-display").textContent = dialed;
+          }
+        });
+      });
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function startCall(contact) {
+      activeContact = contact || CONTACTS[Math.floor(Math.random() * CONTACTS.length)];
+      document.getElementById("call-avatar").textContent = activeContact.avatar;
+      document.getElementById("call-avatar").style.background = activeContact.color;
+      document.getElementById("call-name").textContent = activeContact.name;
+      document.getElementById("call-status").textContent = "Memanggil...";
+      document.getElementById("speech-bubble").textContent = "Kring... kring...";
+      showScreen("call");
+      playTone(440, 0.18);
+
+      setTimeout(() => {
+        if (!activeContact) return;
+        callSeconds = 0;
+        document.getElementById("call-status").textContent = "Terhubung • 00:00";
+        sayNextLine();
+        clearInterval(callTimer);
+        callTimer = setInterval(() => {
+          callSeconds++;
+          document.getElementById("call-status").textContent = "Terhubung • " + formatTime(callSeconds);
+        }, 1000);
+      }, 900);
+    }
+
+    function sayNextLine() {
+      if (!activeContact) return;
+      const line = activeContact.lines[Math.floor(Math.random() * activeContact.lines.length)];
+      document.getElementById("speech-bubble").textContent = line;
+      speak(line);
+    }
+
+    function endCall() {
+      clearInterval(callTimer);
+      activeContact = null;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      playTone(300, 0.12);
+      showScreen("contacts");
+    }
+
+    document.querySelectorAll("#bottom-nav button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#bottom-nav button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        showScreen(btn.dataset.tab);
+      });
+    });
+
+    document.getElementById("btn-dial-del").addEventListener("click", () => {
+      dialed = dialed.slice(0, -1);
+      document.getElementById("dial-display").textContent = dialed || "---";
+      playTone(280, 0.06);
+    });
+
+    document.getElementById("btn-dial-call").addEventListener("click", () => {
+      const match = CONTACTS.find(c => c.number === dialed);
+      startCall(match);
+    });
+
+    document.getElementById("btn-talk").addEventListener("click", sayNextLine);
+    document.getElementById("btn-hangup").addEventListener("click", endCall);
+
+    renderContacts();
+    renderKeypad();
+  </script>
+</body>
+</html>
